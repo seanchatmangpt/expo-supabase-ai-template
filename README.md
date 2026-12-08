@@ -1,280 +1,162 @@
-# 🚀 Expo + Supabase + OpenAI Template
+# expo-supabase-ai-template
 
-A modern, production-ready React Native template built with Expo Router, Supabase authentication, and OpenAI integration. Features a professional UI built with NativeWind and comprehensive user management.
+`expo-supabase-ai-template` is an Expo / React Native application (package.json name
+`expo-supabase-ai-template`, `"main": "expo-router/entry"`) that started as a Supabase-auth plus
+OpenAI Edge Function template and now carries a large in-tree TypeScript framework under
+`src/framework/` and a receipt-gated client layer under `src/lib/`. The package.json description
+is "A modern React Native template with Expo Router, Supabase authentication, and OpenAI
+integration". The root layout (`src/app/_layout.tsx`) wraps the app in `SessionProvider` and
+`PcpFrameworkProvider` (`src/framework/core/PcpFrameworkProvider.tsx`), and `src/app/index.tsx`
+redirects to `/(auth)` or `/(tabs)` based on the session.
 
-## ✨ Features
+The repository is a single npm package (`package.json`, `"private": true`), not a monorepo, although
+several documents at HEAD refer to a sibling `pcp` workspace (see External dependencies).
 
-### 🔐 **Authentication & User Management**
+## What is in the tree
 
-- Complete Supabase authentication flow (sign up, sign in, sign out)
-- Protected routes with Expo Router v6
-- User profile management with database persistence
-- Row Level Security (RLS) for secure data access
+- `src/app/` - Expo Router routes. `(auth)/index.tsx` is the sign-in / sign-up screen; `(tabs)/`
+  holds `index.tsx`, `openai.tsx`, `process.tsx`, `audit.tsx`, `account.tsx`, `admin.tsx` and
+  `hooks.tsx`; `admin/` is a 17-file stack (`actor-lab`, `church`, `events`, `groups`,
+  `intelligence`, `outbox`, `people`, `receipts`, `sermons`, `settings`, `volunteers`, and others);
+  plus `modal.tsx`, `validation.tsx`, `verify.tsx` and `+not-found.tsx`.
+- `src/route-law/` - `ProtectedRoute.tsx`, `ReceiptTheaterGuard.tsx`, `guards.ts`, `types.ts`:
+  admission checks used by the tab layout (`src/app/(tabs)/_layout.tsx` wraps `Tabs` in
+  `ProtectedRoute`).
+- `src/lib/` - client data and actor code: `db/` (drizzle-orm over `expo-sqlite`, see
+  `src/lib/db/db.ts`), `actor/`, `membrane/`, `truex/`, `v2030/`, `vkg/`, `sync/`, `store/`,
+  `crypto/receipts.ts`.
+- `src/framework/` - the in-tree framework (621 files at HEAD), aliased as `@pcp/*` in
+  `tsconfig.json` and `jest.config.js`. Top-level directories by file count: `2030` (86), `ui`
+  (84), `v30` (63), `sync` (46), `compositions` (41), `data` (37), `auth` (35), `admin` (29),
+  `docs` (29), `vkg` (25), `core` (25), `auto` (25), `membrane` (23), `fusion` (19),
+  `supervision` (13), `state` (11), `ai` (11), `xr` (7), `dx` (7), `validation` (3). Entry doc:
+  `src/framework/README.md`.
+- `supabase/` - `config.toml`, four migrations in `supabase/migrations/`, `seed.sql`, and two
+  Deno Edge Functions: `functions/openai/index.ts` (calls OpenAI `gpt-3.5-turbo`) and
+  `functions/simulate-swarm/index.ts`.
+- `docs/` - Diataxis-style documentation (`docs/README.md`) for the "Post-Cyberpunk (PCP)
+  Framework v30", plus `combinatorial_matrices/`, `how-to/`, `reference/`, `theses/`,
+  `tutorials/`, `jira/`.
+- Root reports: `DATABASE.md`, `PROJECT.md` and `handoff.md` (UI/UX and routing remediation,
+  milestones M1-M6 marked DONE), `progress.md`, `ORIGINAL_REQUEST.md`, `RESEARCH_REPORT.md`,
+  `INTEGRATION_REPORT.md`, `OCEL_INTEGRATION_MAP.md`.
+- `scripts/` - shell and Node harnesses for simulator route capture, OCR validation and test
+  transforms (`capture_all_routes.sh`, `validate_ocr.sh`, `detect_lies.sh`, `consolidate_tests.mjs`).
+  Several hard-code absolute paths under `/Users/sac/`.
+- `android/` and `ios/` - pregenerated native projects (`expo run:android` / `expo run:ios`).
 
-### 🤖 **AI Integration**
+## Stack at HEAD (package.json)
 
-- OpenAI GPT-3.5-turbo integration via Supabase Edge Functions
-- Professional AI assistant interface
-- Secure API key management through environment variables
+| Concern    | Package and range                                         |
+| ---------- | --------------------------------------------------------- |
+| App        | `expo ~56.0.8`, `react-native 0.85.3`, `react 19.2.3`     |
+| Routing    | `expo-router ~56.2.8` (typed routes enabled in app.json)   |
+| Styling    | `nativewind ^5.0.0-preview.4`, `tailwindcss ^4.3.0`        |
+| Backend    | `@supabase/supabase-js ^2.107.0`, Supabase CLI `^2.104.0`  |
+| Local DB   | `expo-sqlite ~56.0.4`, `drizzle-orm ^0.45.2`, `react-native-mmkv ^4.3.1` |
+| State      | `zustand ^5.0.14`, React Context (`context/SessionProvider.tsx`) |
+| Animation  | `react-native-reanimated 4.3.1`, `react-native-worklets 0.8.3` |
+| Tests      | `jest ^29.7.0`, `jest-expo ~56.0.4`, `@testing-library/react-native ^13.3.3` |
+| Types      | `typescript ^6.0.3`, `strict: true` in `tsconfig.json`     |
 
-### 🎨 **Modern UI/UX**
+The framework code uses several packages that are not in `package.json` (`effect`, `expo-haptics`,
+`@powersync/react-native`, `expo-background-fetch`, `expo-task-manager`, `expo-battery`,
+`expo-network`). They are satisfied by path aliases in `tsconfig.json` and `moduleNameMapper`
+entries in `jest.config.js` that point to compat shims under `src/framework/`.
 
-- Professional design system with NativeWind (Tailwind CSS for React Native)
-- Responsive layouts for mobile and web
-- Card-based design patterns
-- Consistent typography and spacing
-- Custom TouchableOpacity components
+## Getting started
 
-### 🏗️ **Architecture**
-
-- **Expo SDK 54** - Latest stable release
-- **Expo Router v6** - File-based routing with Protected Routes
-- **Supabase** - Backend as a Service with PostgreSQL
-- **TypeScript** - Full type safety
-- **NativeWind v4** - Tailwind CSS for React Native
-
-## 📁 Project Structure
-
-```
-src/
-├── app/                    # Expo Router pages
-│   ├── (auth)/            # Authentication screens
-│   │   └── index.tsx      # Sign in/Sign up
-│   ├── (tabs)/            # Main app tabs
-│   │   ├── index.tsx      # Home screen
-│   │   ├── openai.tsx     # AI assistant
-│   │   └── account.tsx    # User profile
-│   ├── _layout.tsx        # Root layout with auth protection
-│   ├── modal.tsx          # Modal demo
-│   └── +not-found.tsx     # 404 page
-├── components/            # Reusable UI components
-├── constants/             # App constants and themes
-└── utils/                 # Utility functions
-
-supabase/
-├── functions/openai/      # Edge Function for OpenAI integration
-├── migrations/            # Database schema migrations
-├── config.toml           # Supabase configuration
-├── .env.local            # Local environment variables (not committed)
-└── .env.local.example    # Example environment file (committed)
-
-# Environment Files
-.env                      # Main environment file (not committed)
-.env.example             # Example main environment file (committed)
-```
-
-## 🛠️ Tech Stack
-
-| Category      | Technology                             |
-| ------------- | -------------------------------------- |
-| **Framework** | Expo SDK 54 + React Native             |
-| **Routing**   | Expo Router v6 (file-based)            |
-| **Styling**   | NativeWind v4 (Tailwind CSS)           |
-| **Backend**   | Supabase (Auth + Database + Functions) |
-| **Database**  | PostgreSQL with Row Level Security     |
-| **AI**        | OpenAI GPT-3.5-turbo                   |
-| **Language**  | TypeScript                             |
-| **State**     | React Context + Hooks                  |
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-- Node.js 18+
-- Expo CLI: `npm install -g @expo/cli`
-- Supabase CLI: [Installation Guide](https://supabase.com/docs/guides/cli/getting-started)
-- OpenAI API Key: [Get one here](https://platform.openai.com/api-keys)
-
-### 1. Clone and Install
+Prerequisites from the manifests: Node.js, npm, the Supabase CLI (`DATABASE.md` uses
+`supabase start`, `supabase db reset`), and an OpenAI API key for the Edge Function.
 
 ```bash
-# Clone the repository
-git clone <your-repo-url>
-cd gemini-expo-supabase
-
-# Install dependencies
-npm install
+git clone https://github.com/seanchatmangpt/expo-supabase-ai-template.git
+cd expo-supabase-ai-template
 ```
 
-### 2. Set Up Supabase
+Install dependencies with the npm package manager, then bring up local Supabase. `supabase/config.toml`
+sets `project_id = "gemini-expo-supabase"`, API on port 54321, database on 54322, Studio on 54323.
 
 ```bash
-# Start local Supabase
 supabase start
-
-# Apply database migrations
 supabase db reset
-```
 
-### 3. Configure Environment
-
-```bash
-# Copy example environment files
+# Environment files (both examples are committed; .env and .env*.local are git-ignored)
 cp .env.example .env
 cp supabase/.env.local.example supabase/.env.local
 ```
 
-Add your OpenAI API key to `supabase/.env.local`:
+Then set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` in `.env`, and
+`OPENAI_API_KEY` in `supabase/.env.local`. Serve the OpenAI Edge Function locally with
+`supabase functions serve openai --env-file supabase/.env.local`.
 
-```bash
-OPENAI_API_KEY=sk-your-actual-openai-api-key-here
-```
+`lib/supabase.ts` reads `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` and
+persists the auth session in AsyncStorage on native and web (a no-op storage only when `window`
+is undefined, i.e. SSR).
 
-The `.env` file will be automatically populated with local Supabase URLs when you run `supabase start`.
+## npm scripts (from package.json at HEAD)
 
-### 4. Start Edge Functions
+| Script              | Command                              | Notes                                      |
+| ------------------- | ------------------------------------ | ------------------------------------------ |
+| `start`             | `expo start`                         | Dev server; the `web` script adds `--web`  |
+| `android`           | `expo run:android`                   | Builds the native Android project          |
+| `ios`               | `expo run:ios`                       | Builds the native iOS project              |
+| `web`               | `expo start --web`                   | Metro web build (`app.json` output static) |
+| `test`              | `jest --watchAll`                    | Watch mode; uses `jest.config.js`          |
+| `lint` / `lint:fix` | `eslint .` / `eslint . --fix`        |                                            |
+| `format`            | `prettier --write "src/**/*.{ts,tsx}"` |                                          |
+| `typecheck`         | `tsc --noEmit`                       | `tsconfig.json` excludes `supabase/`       |
 
-```bash
-# Start the OpenAI Edge Function
-supabase functions serve openai --env-file supabase/.env.local
-```
+Run any of them with `npm run <script>`. Jest is configured with the `jest-expo` preset,
+`src/test/jest-setup.ts` as the setup file, and module-name mappings for `@pcp/*` (to
+`src/framework/*`), `@/*` and `@/src/lib/*`. There are 177 `*.test.*` / `*.spec.*` files at HEAD,
+173 of them under `src/framework/` (command in the status table). `handoff.md` reports all suites
+passing; this README does not re-assert that because the tests were not run while drafting.
 
-### 5. Run the App
+## Database
 
-```bash
-# Start Expo development server
-npm start
+`DATABASE.md` documents the `profiles` table and RLS. At HEAD there are four migrations:
 
-# Run on specific platforms
-npm run ios     # iOS simulator
-npm run android # Android emulator
-npm run web     # Web browser
-```
+- `supabase/migrations/20241011000001_initial_schema.sql` - profiles table and RLS policies.
+- `supabase/migrations/20260603000000_pcp_architecture.sql` - actor / event-sourcing tables
+  (`actor_commands`, `actor_events`, `actor_receipts`, `actor_outbox`, `actor_quarantine`, ...).
+- `supabase/migrations/20260603000001_autonomic_avatars.sql` - a trigger that gives every new
+  user a preset avatar.
+- `supabase/migrations/20260603000002_pcp_rls.sql` - enables RLS on the PCP tables.
 
-## 🔧 Development
+On the device, `src/lib/db/db.ts` opens `@truex/membrane-client.db` with `expo-sqlite` and creates
+`sync_queue` and `sync_admission_receipts` (drizzle schema in `src/lib/db/schema.ts`).
 
-### Environment Configuration
+## Deployment notes
 
-This project uses environment files to manage configuration:
+`app.json` sets `scheme: "myapp"`, bundle id `com.anonymous.exposupabaseaitemplate` for iOS and
+Android, and `web.bundler: "metro"`. The previous README suggested `eas build` and `eas submit`;
+no `eas.json` is present at HEAD, so EAS build configuration would have to be added first.
+The previous README also linked a `LICENSE` file; no LICENSE file exists at HEAD, so no license
+is stated here.
 
-| File                          | Purpose                                       | Committed |
-| ----------------------------- | --------------------------------------------- | --------- |
-| `.env.example`                | Example main environment variables            | ✅ Yes    |
-| `.env`                        | Actual environment variables (auto-generated) | ❌ No     |
-| `supabase/.env.local.example` | Example Supabase Edge Function variables      | ✅ Yes    |
-| `supabase/.env.local`         | Actual Edge Function environment variables    | ❌ No     |
+## Dependencies outside this tree
 
-**First-time setup:**
+- `tsconfig.json` maps `@wasm4pm/types` to `../pcp/src/types/bindings.d.ts` and
+  `@wasm4pm-compat/*` to `../wasm4pm-compat/src/ts/*`: sibling checkouts that are not vendored here.
+  `OCEL_INTEGRATION_MAP.md` describes which OCEL types come from `wasm4pm-compat`.
+- `src/framework/README.md` links to `docs/vision2030/...`, which does not exist at HEAD; the
+  documentation that exists is under `docs/` as listed above.
 
-```bash
-# Copy example files
-cp .env.example .env
-cp supabase/.env.local.example supabase/.env.local
+## Repository status
 
-# Edit supabase/.env.local and add your OpenAI API key
-OPENAI_API_KEY=sk-your-actual-openai-api-key-here
-```
+| Item | Value | How it was derived |
+| ---- | ----- | ------------------ |
+| As-of commit | `e157b97b01` | `git -C /Users/sac/expo-supabase-ai-template rev-parse HEAD` |
+| Branch | `main` | `git -C /Users/sac/expo-supabase-ai-template branch --show-current` |
+| Primary language | TypeScript (`.ts` 49138 lines; `.tsx` adds 33053) | `git ls-tree -r --name-only HEAD \| grep -E '\.ts$' \| while read -r f; do git show "HEAD:$f"; done \| wc -l` |
+| Active source lines | 82191 (`.ts` + `.tsx`) | same command with `grep -E '\.(ts\|tsx)$'` |
+| of which under `src/framework/` | 54308 | same command with `grep -E '^src/framework/.*\.(ts\|tsx)$'` |
+| Test files | 177 (173 under `src/framework/`) | `git ls-tree -r --name-only HEAD \| grep -E '\.(test\|spec)\.(ts\|tsx\|js)$' \| wc -l` |
+| Files in tree | 982 | `git ls-tree -r --name-only HEAD \| wc -l` |
+| Last commit | 2026-12-05, `chore: preserve in-flight work (sweep 2026-12-05)` | `git -C /Users/sac/expo-supabase-ai-template log -1 --format='%h %cI %s'` |
+| README last changed | 2025-10-11 | `git -C /Users/sac/expo-supabase-ai-template log -1 --format=%cI -- README.md` |
+| Status | active | Last commit is three days before 2026-12-08; the history has 19 commits |
 
-### Local Supabase URLs
-
-After running `supabase start`, you'll have:
-
-- **API URL**: `http://127.0.0.1:54321`
-- **Database**: `postgresql://postgres:postgres@127.0.0.1:54322/postgres`
-- **Studio**: `http://127.0.0.1:54323` (Database management UI)
-- **Edge Functions**: `http://127.0.0.1:54321/functions/v1/openai`
-
-### Database Management
-
-```bash
-# View database schema
-supabase db diff
-
-# Reset database (applies all migrations)
-supabase db reset
-
-# Create new migration
-supabase migration new <migration_name>
-
-# View database in browser
-open http://127.0.0.1:54323
-```
-
-### Testing Edge Functions
-
-```bash
-# Test the OpenAI function
-curl -X POST http://127.0.0.1:54321/functions/v1/openai \
-  -H "Content-Type: application/json" \
-  -d '{"message": "Hello, AI!"}'
-```
-
-## 📱 App Features
-
-### 🏠 **Home Screen**
-
-- Welcome message with user info
-- Quick action cards for navigation
-- Feature overview and checklist
-- Professional card-based layout
-
-### 🤖 **AI Assistant**
-
-- Chat interface with OpenAI GPT-3.5-turbo
-- Professional messaging UI
-- Loading states and error handling
-- Copy suggestions and examples
-
-### 👤 **Account Management**
-
-- User profile editing (username, website, full name)
-- Avatar URL management
-- Account information display
-- Secure sign out functionality
-
-### 🔐 **Authentication**
-
-- Email/password sign up and sign in
-- Form validation and error handling
-- Automatic profile creation
-- Protected route navigation
-
-## 🚀 Deployment
-
-### Supabase Production Setup
-
-1. Create a new Supabase project at [supabase.com](https://supabase.com)
-2. Push your schema: `supabase db push`
-3. Deploy Edge Functions: `supabase functions deploy openai`
-4. Set production secrets: `supabase secrets set OPENAI_API_KEY=your-key`
-
-### Expo App Deployment
-
-```bash
-# Build for production
-eas build --platform all
-
-# Submit to app stores
-eas submit --platform all
-```
-
-## 📚 Documentation
-
-- [DATABASE.md](./DATABASE.md) - Database schema and setup
-- [Expo Router Docs](https://docs.expo.dev/router/)
-- [Supabase Docs](https://supabase.com/docs)
-- [NativeWind Docs](https://www.nativewind.dev/)
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/amazing-feature`
-3. Commit changes: `git commit -m 'Add amazing feature'`
-4. Push to branch: `git push origin feature/amazing-feature`
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- Built with [Expo](https://expo.dev/)
-- Powered by [Supabase](https://supabase.com/)
-- AI by [OpenAI](https://openai.com/)
-- Styled with [NativeWind](https://www.nativewind.dev/)
-
----
-
-**Ready to build something amazing?** 🚀
-This template gives you everything you need for a modern, scalable mobile app with authentication, database, and AI features!
+The README had not been updated since the 2025-10-11 modernisation commit, while the tree gained
+the `src/framework/`, `src/lib/`, `src/route-law/`, `src/app/admin/` and `docs/` layers in 2026.
